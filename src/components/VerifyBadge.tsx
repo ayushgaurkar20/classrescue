@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { CheckCircle2, ChevronDown, ShieldAlert } from "lucide-react";
-import { VerificationResult } from "@/lib/types";
+import type { VerificationResult } from "@/lib/types";
 
 interface VerifyBadgeProps {
   verification: VerificationResult;
@@ -12,55 +12,56 @@ export function VerifyBadge({ verification }: VerifyBadgeProps) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="rounded-xl border border-neutral-200/90 bg-white overflow-hidden">
+    <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-neutral-50/70 transition-colors cursor-pointer"
+        className="w-full h-12 flex items-center justify-between gap-3 px-4 text-left hover:bg-[#f7f7f5] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:bg-[#f7f7f5]"
         aria-expanded={open}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           {verification.valid ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" strokeWidth={1.5} />
           ) : (
-            <ShieldAlert className="w-4 h-4 text-red-600 shrink-0" />
+            <ShieldAlert className="w-4 h-4 text-red-700 shrink-0" strokeWidth={1.5} />
           )}
-          <span className="text-[13px] font-medium text-neutral-900 truncate">
+          <span className="text-[13px] font-medium text-zinc-900 truncate">
             {verification.valid
-              ? "Verified in code · Zero conflicts"
+              ? "Verified in code, zero conflicts"
               : `${verification.errors.length} verification issue${
                   verification.errors.length === 1 ? "" : "s"
                 } found`}
           </span>
-          <span className="hidden sm:inline-flex items-center rounded-md border border-neutral-200 bg-neutral-50 px-1.5 py-0.5 text-[11px] font-mono text-neutral-500">
+          <span className="hidden sm:inline font-mono text-[12px] text-zinc-500 tabular-nums">
             {verification.checks.filter((c) => c.passed).length}/
-            {verification.checks.length} checks
+            {verification.checks.length}
           </span>
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-neutral-400 shrink-0 transition-transform duration-150 ${
+          className={`w-4 h-4 text-zinc-400 shrink-0 transition-transform duration-150 ${
             open ? "rotate-180" : ""
           }`}
+          strokeWidth={1.5}
         />
       </button>
 
       {open && (
-        <div className="border-t border-neutral-100 px-4 py-3 bg-neutral-50/50 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="border-t border-zinc-200 p-4 bg-[#f7f7f5] grid grid-cols-1 sm:grid-cols-2 gap-3">
           {verification.checks.map((check) => (
             <div
               key={check.id}
-              className="flex items-start gap-2 rounded-lg border border-neutral-200/70 bg-white px-3 py-2"
+              className="flex items-start gap-2 rounded-lg border border-zinc-200 bg-white p-3"
             >
               {check.passed ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 mt-0.5 shrink-0" strokeWidth={1.5} />
               ) : (
-                <ShieldAlert className="w-3.5 h-3.5 text-red-600 mt-0.5 shrink-0" />
+                <ShieldAlert className="w-4 h-4 text-red-700 mt-0.5 shrink-0" strokeWidth={1.5} />
               )}
               <div className="min-w-0">
-                <p className="text-[12px] font-medium text-neutral-900 leading-tight">
+                <p className="text-[12px] font-medium text-zinc-900 leading-5">
                   {check.label}
                 </p>
-                <p className="text-[11px] text-neutral-500 mt-0.5 leading-snug">
+                <p className="text-[12px] text-zinc-500 leading-5">
                   {check.detail}
                 </p>
               </div>

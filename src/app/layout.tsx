@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600"],
+  variable: "--font-instrument-sans",
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
+  weight: ["400", "500"],
   variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "ClassRescue — Timetable Disruption Solver",
+  title: "ClassRescue — College Timetable Dispatch",
   description:
-    "Type a timetable disruption in plain language. Get affected classes, deterministic conflict-free fixes with reasons, highlighted changes, and a ready-to-send student notice.",
+    "Report faculty leaves or room outages in plain English. Get conflict-free deterministic fixes, inline diffs, and a ready-to-send student notice.",
 };
 
 export default function RootLayout({
@@ -26,8 +28,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="font-sans bg-neutral-50 text-neutral-950 min-h-screen antialiased selection:bg-neutral-900 selection:text-white">
+    <html
+      lang="en"
+      className={`${instrumentSans.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="font-sans bg-[#f7f7f5] text-zinc-900 min-h-screen antialiased selection:bg-zinc-900 selection:text-white">
         {children}
       </body>
     </html>

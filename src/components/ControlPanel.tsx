@@ -3,17 +3,14 @@
 import React, { useState } from "react";
 import {
   AlertCircle,
-  AlertTriangle,
   ArrowRight,
   Check,
   CheckCircle2,
   Copy,
   HelpCircle,
   Loader2,
-  MessageCircle,
-  RefreshCw,
+  MessageSquare,
   Send,
-  Sparkles,
   Undo2,
 } from "lucide-react";
 import { SAMPLE_MESSAGES } from "@/lib/data";
@@ -80,18 +77,18 @@ export function ControlPanel({
 
   return (
     <aside className="space-y-4">
-      {/* 1. Message composer card */}
-      <div className="rounded-xl border border-neutral-200/90 bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-        <div className="flex items-center justify-between gap-2 mb-2.5">
+      {/* 1. Disruption composer */}
+      <div className="rounded-xl border border-zinc-200 bg-white p-4">
+        <div className="flex items-center justify-between gap-2 mb-2">
           <label
             htmlFor="disruption-message"
-            className="text-[13px] font-semibold text-neutral-950 tracking-[-0.01em]"
+            className="text-[14px] font-medium text-zinc-900"
           >
             Report a disruption
           </label>
-          <span className="hidden sm:inline font-mono text-[10.5px] text-neutral-400">
-            ⌘ / Ctrl + Enter
-          </span>
+          <kbd className="hidden sm:inline-flex items-center rounded border border-zinc-200 bg-[#f7f7f5] px-1.5 py-0.5 font-mono text-[11px] text-zinc-500">
+            Ctrl Enter
+          </kbd>
         </div>
 
         <textarea
@@ -101,57 +98,57 @@ export function ControlPanel({
           onChange={(e) => onMessageChange(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={isLoading}
-          placeholder='e.g. "Patil sir is on leave after 11" or "Lab 2 PCs are down today"'
-          className="w-full resize-none rounded-lg border border-neutral-200 bg-neutral-50/50 px-3 py-2.5 text-[13.5px] text-neutral-950 placeholder:text-neutral-400 focus:border-neutral-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-900/5 transition-all disabled:opacity-60"
+          placeholder="Patil sir is on leave after 11"
+          className="w-full resize-none rounded-lg border border-zinc-200 bg-[#f7f7f5]/60 px-3 py-2 text-[14px] leading-5 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900/10 transition-colors duration-150 disabled:opacity-60"
         />
 
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <span className="text-[11px] text-neutral-400">
-            Starts from updated timetable
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <span className="text-[12px] text-zinc-500">
+            Starts from current timetable
           </span>
           <button
             type="button"
             disabled={isLoading || !message.trim()}
             onClick={() => onSubmit()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
+            className="h-9 inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-4 text-[13px] font-medium text-white hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30"
           >
             {isLoading ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Resolving…
+                <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+                Resolving
               </>
             ) : (
               <>
-                <Send className="w-3.5 h-3.5" />
+                <Send className="w-4 h-4" strokeWidth={1.5} />
                 Rescue schedule
               </>
             )}
           </button>
         </div>
 
-        {/* Understood summary right after a parsed message */}
+        {/* Understood summary */}
         {lastUnderstood && !clarify && (
           <div
             role="status"
-            className="mt-3 flex items-start gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-3 py-2 text-[12px] text-emerald-950"
+            className="mt-3 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[12px] text-emerald-950"
           >
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-            <div className="leading-snug">
-              <span className="font-semibold">Understood: </span>
-              <span className="font-mono text-[11.5px]">{lastUnderstood}</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" strokeWidth={1.5} />
+            <div className="leading-5">
+              <span className="font-medium">Understood: </span>
+              <span className="font-mono">{lastUnderstood}</span>
             </div>
           </div>
         )}
 
-        {/* Clarification banner (changes nothing until answered) */}
+        {/* Clarifying question */}
         {clarify && (
           <div
             role="status"
-            className="mt-3 flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-2.5 text-[12.5px] text-blue-900"
+            className="mt-3 flex items-start gap-2 rounded-lg border border-zinc-300 bg-[#f7f7f5] px-3 py-2 text-[13px] text-zinc-900"
           >
-            <HelpCircle className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-            <div className="leading-snug">
-              <span className="font-semibold">Need clarification: </span>
+            <HelpCircle className="w-4 h-4 text-zinc-600 shrink-0 mt-0.5" strokeWidth={1.5} />
+            <div className="leading-5">
+              <span className="font-medium">Need clarification: </span>
               {clarify}
             </div>
           </div>
@@ -161,29 +158,29 @@ export function ControlPanel({
         {error && !clarify && (
           <div
             role="alert"
-            className="mt-3 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50/80 px-3 py-2.5 text-[12.5px] text-red-900"
+            className="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50/70 px-3 py-2 text-[13px] text-red-900"
           >
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-            <div className="leading-snug">{error}</div>
+            <AlertCircle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" strokeWidth={1.5} />
+            <div className="leading-5">{error}</div>
           </div>
         )}
       </div>
 
-      {/* 2. Affected classes & reasons — positioned ABOVE sample messages */}
+      {/* 2. Affected classes & reasons — above sample messages */}
       {affected.length > 0 && (
-        <div className="rounded-xl border border-neutral-200/90 bg-white overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-neutral-100">
-            <h3 className="text-[13px] font-semibold text-neutral-950 tracking-[-0.01em]">
+        <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-zinc-200">
+            <h3 className="text-[14px] font-medium text-zinc-900">
               Affected classes &amp; reasons
             </h3>
-            <span className="font-mono text-[11px] font-medium text-neutral-500">
+            <span className="font-mono text-[12px] text-zinc-500 tabular-nums">
               {affected.length}
             </span>
           </div>
 
           <div className="p-4 space-y-3">
             {lastSummary && (
-              <p className="text-[12px] font-medium text-neutral-700 bg-neutral-50 border border-neutral-200/70 rounded-lg px-3 py-2">
+              <p className="text-[13px] text-zinc-700 pb-3 border-b border-zinc-100">
                 {lastSummary}
               </p>
             )}
@@ -196,58 +193,56 @@ export function ControlPanel({
                 <div
                   key={item.classId}
                   className={[
-                    "rounded-lg border p-3 text-[12px]",
+                    "rounded-lg border p-3 text-[13px]",
                     isUnfixed
-                      ? "border-red-200 bg-red-50/60"
-                      : "border-amber-200/90 bg-amber-50/50",
+                      ? "border-red-200 bg-red-50/60 border-l-2 border-l-red-600"
+                      : "border-amber-200 bg-amber-50/50 border-l-2 border-l-amber-600",
                   ].join(" ")}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="font-semibold text-neutral-950">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-medium text-zinc-900">
                       {item.className} {item.subject}
                     </span>
 
-                    {isUnfixed ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700">
-                        <AlertTriangle className="w-2.5 h-2.5" />
-                        Cannot fix
-                      </span>
-                    ) : isRepaired ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 border border-amber-300/60">
-                        <RefreshCw className="w-2.5 h-2.5" />
-                        Earlier fix repaired
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                        Fixed
-                      </span>
-                    )}
+                    <span
+                      className={[
+                        "text-[11px] font-medium",
+                        isUnfixed ? "text-red-700" : "text-amber-800",
+                      ].join(" ")}
+                    >
+                      {isUnfixed
+                        ? "Cannot fix"
+                        : isRepaired
+                        ? "Earlier fix repaired"
+                        : "Fixed"}
+                    </span>
                   </div>
 
-                  {/* Inline diff strip */}
-                  <div className="flex flex-wrap items-center gap-1 font-mono text-[11px] mb-1.5">
-                    <span className="line-through text-neutral-400">
+                  {/* Inline diff */}
+                  <div className="flex flex-wrap items-center gap-1 font-mono text-[12px] mb-2 tabular-nums">
+                    <span className="line-through text-zinc-400">
                       {item.from.period}, {item.from.teacher}, {item.from.room}
                     </span>
                     <ArrowRight
                       className={`w-3 h-3 ${
-                        isUnfixed ? "text-red-500" : "text-amber-600"
+                        isUnfixed ? "text-red-600" : "text-amber-700"
                       }`}
+                      strokeWidth={1.5}
                     />
                     {item.to ? (
-                      <span className="font-semibold text-amber-950">
+                      <span className="font-medium text-amber-950">
                         {item.to.period}, {item.to.teacher}, {item.to.room}
                       </span>
                     ) : (
-                      <span className="font-semibold text-red-700">
+                      <span className="font-medium text-red-700">
                         Unassigned
                       </span>
                     )}
                   </div>
 
                   <p
-                    className={`text-[11.5px] leading-snug ${
-                      isUnfixed ? "text-red-800/90" : "text-neutral-700"
+                    className={`text-[12px] leading-5 ${
+                      isUnfixed ? "text-red-900" : "text-zinc-700"
                     }`}
                   >
                     {item.reason}
@@ -256,18 +251,21 @@ export function ControlPanel({
                   {/* Why other options were rejected */}
                   {item.rejectedOptions && item.rejectedOptions.length > 0 && (
                     <div
-                      className={`mt-2.5 pt-2 border-t ${
-                        isUnfixed ? "border-red-200/70" : "border-amber-200/70"
+                      className={`mt-3 pt-2 border-t ${
+                        isUnfixed ? "border-red-200/80" : "border-amber-200/80"
                       }`}
                     >
-                      <p className="text-[10.5px] font-semibold uppercase tracking-wider text-neutral-500 mb-1">
+                      <p className="text-[12px] font-medium text-zinc-600 mb-1">
                         Why other options were rejected
                       </p>
-                      <ul className="space-y-0.5 text-[11px] text-neutral-600">
+                      <ul className="space-y-1 text-[12px] text-zinc-600 leading-5">
                         {item.rejectedOptions.map((opt, idx) => (
-                          <li key={idx} className="flex items-start gap-1.5">
-                            <span className="text-neutral-400 select-none">×</span>
-                            <span className="leading-snug">{opt}</span>
+                          <li key={idx} className="pl-3 relative">
+                            <span
+                              className="absolute left-0 top-2 w-1.5 h-px bg-zinc-400"
+                              aria-hidden="true"
+                            />
+                            {opt}
                           </li>
                         ))}
                       </ul>
@@ -280,57 +278,53 @@ export function ControlPanel({
         </div>
       )}
 
-      {/* 3. Sample messages card */}
-      <div className="rounded-xl border border-neutral-200/90 bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-500 mb-2">
-          <Sparkles className="w-3 h-3 text-neutral-400" />
-          Sample messages (demo sequence)
+      {/* 3. Sample messages */}
+      <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
+        <div className="px-4 py-3 border-b border-zinc-100">
+          <h3 className="text-[13px] font-medium text-zinc-900">
+            Sample messages
+          </h3>
         </div>
-        <div className="space-y-1.5">
+        <div className="divide-y divide-zinc-100">
           {SAMPLE_MESSAGES.map((sample) => (
             <button
               key={sample.step}
               type="button"
               disabled={isLoading}
               onClick={() => onMessageChange(sample.text)}
-              className="w-full group flex items-center justify-between gap-2 rounded-lg border border-neutral-200/80 bg-neutral-50/60 hover:bg-white hover:border-neutral-300 px-2.5 py-2 text-left transition-all cursor-pointer disabled:opacity-50"
+              className="w-full h-10 flex items-center gap-3 px-4 text-left hover:bg-[#f7f7f5] transition-colors duration-150 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:bg-[#f7f7f5]"
             >
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-neutral-200/80 group-hover:bg-neutral-900 group-hover:text-white font-mono text-[10px] font-semibold text-neutral-600 shrink-0 transition-colors">
-                  {sample.step}
-                </span>
-                <span className="text-[12px] font-medium text-neutral-800 truncate">
-                  {sample.text}
-                </span>
-              </div>
-              <span className="hidden xl:inline text-[10.5px] text-neutral-400 shrink-0">
-                Fill
+              <span className="font-mono text-[12px] text-zinc-400 w-4 tabular-nums shrink-0">
+                {sample.step}
+              </span>
+              <span className="text-[13px] text-zinc-800 truncate">
+                {sample.text}
               </span>
             </button>
           ))}
         </div>
       </div>
 
-      {/* 4. Student notice card with Copy & WhatsApp */}
-      <div className="rounded-xl border border-neutral-200/90 bg-white overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-neutral-100">
-          <h3 className="text-[13px] font-semibold text-neutral-950 tracking-[-0.01em]">
+      {/* 4. Student notice */}
+      <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-zinc-100">
+          <h3 className="text-[13px] font-medium text-zinc-900">
             Student notice
           </h3>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white hover:bg-neutral-50 px-2.5 py-1 text-[11.5px] font-medium text-neutral-700 transition-colors cursor-pointer"
+              className="h-8 inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 px-3 text-[12px] font-medium text-zinc-700 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15"
             >
               {copied ? (
                 <>
-                  <Check className="w-3 h-3 text-emerald-600" />
+                  <Check className="w-4 h-4 text-emerald-700" strokeWidth={1.5} />
                   <span className="text-emerald-700">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3 h-3" />
+                  <Copy className="w-4 h-4" strokeWidth={1.5} />
                   Copy
                 </>
               )}
@@ -340,16 +334,16 @@ export function ControlPanel({
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-md bg-[#16A34A] hover:bg-[#15803D] px-2.5 py-1 text-[11.5px] font-medium text-white transition-colors"
+              className="h-8 inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-900 hover:text-white hover:border-zinc-900 px-3 text-[12px] font-medium text-zinc-900 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/20"
             >
-              <MessageCircle className="w-3 h-3" />
+              <MessageSquare className="w-4 h-4" strokeWidth={1.5} />
               WhatsApp
             </a>
           </div>
         </div>
 
         <div className="p-4">
-          <pre className="whitespace-pre-wrap font-sans text-[12.5px] leading-relaxed text-neutral-700 bg-neutral-50/80 border border-neutral-200/70 rounded-lg p-3">
+          <pre className="whitespace-pre-wrap font-mono text-[12px] leading-5 text-zinc-700 bg-[#f7f7f5] border border-zinc-200 rounded-lg p-3">
             {notice}
           </pre>
         </div>
@@ -357,15 +351,15 @@ export function ControlPanel({
 
       {/* 5. Update log with Undo last change */}
       {(history.length > 0 || canUndo) && (
-        <div className="rounded-xl border border-neutral-200/90 bg-white overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-neutral-100 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-[12px] font-semibold text-neutral-800">
+        <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
+          <div className="px-4 py-3 border-b border-zinc-100 flex items-center justify-between gap-2">
+            <div className="flex items-baseline gap-2">
+              <span className="text-[13px] font-medium text-zinc-900">
                 Update log
               </span>
               {history.length > 0 && (
-                <span className="font-mono text-[10.5px] text-neutral-400">
-                  {history.length} step{history.length === 1 ? "" : "s"}
+                <span className="font-mono text-[11px] text-zinc-400 tabular-nums">
+                  {history.length}
                 </span>
               )}
             </div>
@@ -374,32 +368,32 @@ export function ControlPanel({
               <button
                 type="button"
                 onClick={onUndoLastChange}
-                className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-white hover:bg-neutral-50 px-2 py-1 text-[11px] font-medium text-neutral-700 transition-colors cursor-pointer"
+                className="h-7 inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white hover:bg-zinc-50 px-2 text-[12px] font-medium text-zinc-700 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15"
               >
-                <Undo2 className="w-3 h-3" />
+                <Undo2 className="w-4 h-4" strokeWidth={1.5} />
                 Undo last change
               </button>
             )}
           </div>
 
           {history.length > 0 && (
-            <ol className="divide-y divide-neutral-100 max-h-[220px] overflow-y-auto">
+            <ol className="divide-y divide-zinc-100 max-h-60 overflow-y-auto">
               {history.map((h, i) => (
-                <li key={h.id} className="px-4 py-2.5 text-[11.5px]">
+                <li key={h.id} className="px-4 py-3 text-[12px] leading-5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-neutral-900 truncate">
-                      {i + 1}. &ldquo;{h.message}&rdquo;
+                    <span className="font-medium text-zinc-900 truncate">
+                      {i + 1}. {h.message}
                     </span>
-                    <span className="font-mono text-[10px] text-neutral-400 shrink-0">
-                      {h.source === "gemini" ? "AI" : "rule"}
+                    <span className="font-mono text-[11px] text-zinc-400 shrink-0">
+                      {h.source === "gemini" ? "AI" : "Rule"}
                     </span>
                   </div>
                   {h.understood && (
-                    <p className="font-mono text-[10.5px] text-emerald-700 mt-0.5">
+                    <p className="font-mono text-[11px] text-emerald-800 mt-1">
                       Understood: {h.understood}
                     </p>
                   )}
-                  <p className="text-neutral-500 mt-0.5">{h.summary}</p>
+                  <p className="text-zinc-500 mt-1">{h.summary}</p>
                 </li>
               ))}
             </ol>

@@ -712,8 +712,8 @@ function generateStudentNotice(
   dateLabel?: string
 ): string {
   const header = dateLabel
-    ? `📢 *Timetable Update — ${dateLabel}*`
-    : "📢 *Timetable Update — Today*";
+    ? `*Timetable update — ${dateLabel}*`
+    : "*Timetable update — Today*";
   const lines: string[] = [header];
 
   const fixed = affected.filter((a) => a.status !== "unfixed" && a.to);
@@ -747,22 +747,22 @@ function generateStudentNotice(
       }
       const repairTag = item.repairedEarlierFix ? " [Updated]" : "";
       lines.push(
-        `• ${item.className} ${item.subject}${repairTag}: ${parts.join(", ")}.`
+        `- ${item.className} ${item.subject}${repairTag}: ${parts.join(", ")}.`
       );
     }
   }
 
   if (unfixed.length > 0) {
     lines.push("");
-    lines.push("⚠️ *Needs Coordinator Confirmation:*");
+    lines.push("*Needs confirmation:*");
     for (const item of unfixed) {
       lines.push(
-        `• ${item.className} ${item.subject} (${item.from.period}, ${item.from.room}): currently unfixed — please wait for an updated schedule.`
+        `- ${item.className} ${item.subject} (${item.from.period}, ${item.from.room}): unfixed, updated schedule to follow.`
       );
     }
   } else if (unfixedClasses.length > 0) {
     lines.push("");
-    lines.push(`⚠️ Unfixed: ${unfixedClasses.join(", ")} — update to follow.`);
+    lines.push(`Unfixed: ${unfixedClasses.join(", ")}, update to follow.`);
   }
 
   lines.push("");

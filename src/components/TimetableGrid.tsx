@@ -2,10 +2,7 @@
 
 import React from "react";
 import {
-  AlertTriangle,
   ArrowRight,
-  FlaskConical,
-  MoveRight,
   Pencil,
   Plus,
   SlidersHorizontal,
@@ -51,196 +48,147 @@ function ClassCard({
   return (
     <div
       className={[
-        "group relative rounded-lg border p-3.5 transition-all duration-200 overflow-hidden",
+        "group relative rounded-lg border p-3 transition-colors duration-150",
         isUnfixed
-          ? "bg-red-50/80 border-red-300 shadow-[0_1px_2px_rgba(220,38,38,0.06)]"
+          ? "bg-red-50/70 border-red-200 border-l-2 border-l-red-600"
           : isChanged
-          ? "bg-amber-50/75 border-amber-300 shadow-[0_1px_2px_rgba(217,119,6,0.06)]"
-          : "bg-white border-neutral-200/90 hover:border-neutral-300 shadow-[0_1px_2px_rgba(0,0,0,0.02)]",
+          ? "bg-amber-50/60 border-amber-200 border-l-2 border-l-amber-600"
+          : "bg-white border-zinc-200 hover:border-zinc-300",
       ].join(" ")}
     >
-      {/* Left accent stripe */}
-      {(isChanged || isUnfixed) && (
-        <span
-          className={[
-            "absolute left-0 top-0 bottom-0 w-[3px]",
-            isUnfixed ? "bg-red-500" : "bg-amber-500",
-          ].join(" ")}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Top row: subject + status badge */}
-      <div className="flex items-start justify-between gap-2 mb-2.5">
-        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-          <span className="text-[14px] font-semibold text-neutral-950 tracking-[-0.01em] leading-tight">
-            {entry.subject}
-          </span>
-          {entry.isLab && (
-            <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-mono font-medium uppercase tracking-wider bg-neutral-900/5 text-neutral-600 border border-neutral-200/80">
-              <FlaskConical className="w-2.5 h-2.5" />
-              Lab
+      {/* Top row: subject + quiet actions/status */}
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[14px] font-medium text-zinc-900 leading-5">
+              {entry.subject}
             </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1 shrink-0">
+            {entry.isLab && (
+              <span className="text-[11px] font-mono text-zinc-500 border border-zinc-200 rounded px-1">
+                Lab
+              </span>
+            )}
+          </div>
           {isUnfixed ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10.5px] font-semibold text-red-700 border border-red-200">
-              <AlertTriangle className="w-2.5 h-2.5" />
+            <span className="inline-block mt-1 text-[11px] font-medium text-red-700">
               Unfixed
             </span>
           ) : isRepaired ? (
-            <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800 border border-amber-300/80">
-              Re-fixed
+            <span className="inline-block mt-1 text-[11px] font-medium text-amber-800">
+              Earlier fix repaired
             </span>
           ) : isChanged ? (
-            <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-semibold text-amber-800 border border-amber-200">
+            <span className="inline-block mt-1 text-[11px] font-medium text-amber-800">
               Changed
             </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-neutral-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              OK
-            </span>
-          )}
+          ) : null}
+        </div>
+
+        {/* Compact edit / remove actions */}
+        <div className="flex items-center gap-1 shrink-0 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity duration-150">
+          <button
+            type="button"
+            onClick={() => onEdit(entry)}
+            className="h-7 w-7 inline-flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/20"
+            title={`Edit ${entry.className} ${entry.subject}`}
+            aria-label={`Edit ${entry.className} ${entry.subject}`}
+          >
+            <Pencil className="w-4 h-4" strokeWidth={1.5} />
+          </button>
+          <button
+            type="button"
+            onClick={() => onRemove(entry)}
+            className="h-7 w-7 inline-flex items-center justify-center rounded-md text-zinc-400 hover:text-red-700 hover:bg-red-50 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600/20"
+            title={`Remove ${entry.className} ${entry.subject}`}
+            aria-label={`Remove ${entry.className} ${entry.subject}`}
+          >
+            <Trash2 className="w-4 h-4" strokeWidth={1.5} />
+          </button>
         </div>
       </div>
 
-      {/* Period moved pill */}
+      {/* Period moved diff */}
       {periodChanged && prev && (
-        <div className="mb-2 inline-flex items-center gap-1 rounded-md bg-amber-100/80 border border-amber-200/80 px-2 py-0.5 text-[11px] font-mono tabular-nums">
-          <span className="line-through text-neutral-500">{prev.period}</span>
-          <ArrowRight className="w-3 h-3 text-amber-700" />
-          <span className="font-semibold text-amber-950">{entry.period}</span>
+        <div className="mb-2 inline-flex items-center gap-1 rounded bg-amber-100/70 px-2 py-0.5 text-[12px] font-mono tabular-nums">
+          <span className="line-through text-zinc-500">{prev.period}</span>
+          <ArrowRight className="w-3 h-3 text-amber-700" strokeWidth={1.5} />
+          <span className="font-medium text-amber-900">{entry.period}</span>
         </div>
       )}
 
-      {/* Details: Teacher & Room with struck-through diffs */}
-      <div className="space-y-1.5 text-[12.5px]">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="text-[11px] uppercase tracking-wider text-neutral-400 font-medium shrink-0">
-            Faculty
-          </span>
-          <div className="flex items-center gap-1.5 flex-wrap justify-end text-right">
+      {/* Faculty & room rows */}
+      <dl className="space-y-1 text-[13px] leading-5">
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-[12px] text-zinc-500 shrink-0">Faculty</dt>
+          <dd className="flex items-center gap-1 flex-wrap justify-end text-right">
             {isUnfixed ? (
               <>
-                <span className="line-through text-red-400 font-medium">
-                  {entry.teacher}
-                </span>
-                <span className="text-[11px] font-semibold text-red-700">
+                <span className="line-through text-red-500">{entry.teacher}</span>
+                <span className="text-[12px] font-medium text-red-700">
                   Needs cover
                 </span>
               </>
             ) : teacherChanged && prev ? (
               <>
-                <span className="line-through text-neutral-400">
-                  {prev.teacher}
-                </span>
-                <ArrowRight className="w-3 h-3 text-amber-600 shrink-0" />
-                <span className="font-semibold text-amber-950">
-                  {entry.teacher}
-                </span>
+                <span className="line-through text-zinc-400">{prev.teacher}</span>
+                <ArrowRight className="w-3 h-3 text-amber-700 shrink-0" strokeWidth={1.5} />
+                <span className="font-medium text-amber-950">{entry.teacher}</span>
               </>
             ) : (
-              <span className="font-medium text-neutral-800">
-                {entry.teacher}
-              </span>
+              <span className="text-zinc-900">{entry.teacher}</span>
             )}
-          </div>
+          </dd>
         </div>
 
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="text-[11px] uppercase tracking-wider text-neutral-400 font-medium shrink-0">
-            Room
-          </span>
-          <div className="flex items-center gap-1.5 flex-wrap justify-end text-right font-mono tabular-nums text-[12px]">
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-[12px] text-zinc-500 shrink-0">Room</dt>
+          <dd className="flex items-center gap-1 flex-wrap justify-end text-right font-mono tabular-nums text-[12px]">
             {roomChanged && prev ? (
               <>
-                <span className="line-through text-neutral-400">{prev.room}</span>
-                <ArrowRight className="w-3 h-3 text-amber-600 shrink-0" />
-                <span className="font-semibold text-amber-950">{entry.room}</span>
+                <span className="line-through text-zinc-400">{prev.room}</span>
+                <ArrowRight className="w-3 h-3 text-amber-700 shrink-0" strokeWidth={1.5} />
+                <span className="font-medium text-amber-950">{entry.room}</span>
               </>
             ) : (
-              <span
-                className={
-                  isUnfixed
-                    ? "text-red-700 font-medium"
-                    : "text-neutral-700 font-medium"
-                }
-              >
+              <span className={isUnfixed ? "text-red-700" : "text-zinc-700"}>
                 {entry.room}
               </span>
             )}
-          </div>
+          </dd>
         </div>
-      </div>
+      </dl>
 
-      {/* Original baseline footnote when repaired multiple times */}
+      {/* Baseline reference when repaired multiple times */}
       {(origTeacherDiff || origRoomDiff) && !isUnfixed && (
-        <div className="mt-2.5 pt-2 border-t border-amber-200/70 text-[11px] text-amber-800/80 flex items-center justify-between gap-2">
-          <span>Earlier fix replaced</span>
-          <span className="font-mono text-[10.5px]">
-            orig: {entry.originalTeacher}, {entry.originalRoom}
-          </span>
+        <div className="mt-2 pt-2 border-t border-amber-200/70 text-[11px] font-mono text-amber-900/80 tabular-nums">
+          Original: {entry.originalTeacher}, {entry.originalRoom}
         </div>
       )}
 
-      {/* Compact inline unfixed note */}
+      {/* Unfixed note */}
       {isUnfixed && entry.unfixedReason && (
-        <div className="mt-2.5 pt-2 border-t border-red-200/80 text-[11px] text-red-700 leading-snug">
-          No conflict-free replacement available.
+        <div className="mt-2 pt-2 border-t border-red-200 text-[12px] text-red-700">
+          No conflict-free replacement available
         </div>
       )}
-
-      {/* Subtle edit / remove actions */}
-      <div className="mt-2.5 pt-2 border-t border-neutral-100/90 flex items-center justify-between gap-2">
-        <span className="text-[10.5px] font-mono text-neutral-400">
-          {entry.isCustom ? "Custom" : ""}
-        </span>
-        <div className="flex items-center gap-1 sm:opacity-60 sm:group-hover:opacity-100 transition-opacity">
-          <button
-            type="button"
-            onClick={() => onEdit(entry)}
-            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors cursor-pointer"
-            title={`Edit ${entry.className} ${entry.subject}`}
-          >
-            <Pencil className="w-3 h-3" />
-            Edit
-          </button>
-          <button
-            type="button"
-            onClick={() => onRemove(entry)}
-            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-neutral-400 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
-            title={`Remove ${entry.className} ${entry.subject}`}
-          >
-            <Trash2 className="w-3 h-3" />
-            Remove
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
 
 function MovedGhostCard({ entry }: { entry: ClassEntry }) {
   return (
-    <div className="rounded-lg border border-dashed border-amber-300/80 bg-amber-50/30 px-3 py-2.5 text-[11.5px] text-amber-800/80">
+    <div className="rounded-lg border border-dashed border-amber-300 bg-amber-50/30 p-3 text-[12px]">
       <div className="flex items-center justify-between gap-2">
-        <span className="line-through text-neutral-400 font-medium truncate">
+        <span className="line-through text-zinc-400 truncate">
           {entry.subject} ({entry.originalRoom})
         </span>
-        <span className="inline-flex items-center gap-1 font-mono text-[10.5px] font-medium text-amber-700 shrink-0">
-          <MoveRight className="w-3 h-3" />
+        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-800 tabular-nums shrink-0">
+          <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
           {entry.period}
         </span>
       </div>
-      <div className="text-[10.5px] text-neutral-400 mt-0.5">
-        Moved to{" "}
-        <span className="font-mono font-medium text-amber-800">
-          {entry.period}
-        </span>{" "}
-        · {entry.room}
+      <div className="text-[11px] text-zinc-500 mt-1 font-mono tabular-nums">
+        Moved to {entry.period} in {entry.room}
       </div>
     </div>
   );
@@ -273,29 +221,25 @@ export function TimetableGrid({
     periods[periods.length - 1]?.label.split("–")[1]?.trim() ?? "";
 
   return (
-    <div className="relative rounded-xl border border-neutral-200/90 bg-white overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+    <div className="relative rounded-xl border border-zinc-200 bg-white overflow-hidden">
       {/* Grid header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-neutral-200/80 bg-white">
-        <div>
-          <h2 className="text-[13.5px] font-semibold text-neutral-950 tracking-[-0.01em]">
-            Timetable grid
-          </h2>
-          <p className="text-[12px] text-neutral-500">
-            Time by batch · {periods.length} period
-            {periods.length === 1 ? "" : "s"}
-            {startLabel && endLabel ? ` (${startLabel} – ${endLabel})` : ""}
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-zinc-200">
+        <div className="flex items-baseline gap-3 min-w-0">
+          <h2 className="text-[14px] font-medium text-zinc-900">Timetable</h2>
+          <span className="text-[12px] text-zinc-500 font-mono tabular-nums">
+            {periods.length} periods
+            {startLabel && endLabel ? `, ${startLabel}–${endLabel}` : ""}
+          </span>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Compact legend */}
-          <div className="hidden md:flex items-center gap-3 text-[11px] font-medium text-neutral-500 mr-1">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-sm bg-amber-400" />
+          <div className="hidden md:flex items-center gap-3 text-[12px] text-zinc-500 mr-2">
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded-sm bg-amber-500" />
               Changed
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-sm bg-red-500" />
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2 h-2 rounded-sm bg-red-600" />
               Unfixed
             </span>
           </div>
@@ -303,18 +247,18 @@ export function TimetableGrid({
           <button
             type="button"
             onClick={onCustomizeClick}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 px-2.5 py-1.5 text-[12px] font-medium text-neutral-700 transition-colors cursor-pointer"
+            className="h-8 inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 px-3 text-[12px] font-medium text-zinc-700 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <SlidersHorizontal className="w-4 h-4" strokeWidth={1.5} />
             Customize
           </button>
 
           <button
             type="button"
             onClick={() => onAddClick()}
-            className="inline-flex items-center gap-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 px-2.5 py-1.5 text-[12px] font-medium text-white transition-colors cursor-pointer"
+            className="h-8 inline-flex items-center gap-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 px-3 text-[12px] font-medium text-white transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-4 h-4" strokeWidth={1.5} />
             Add lecture
           </button>
         </div>
@@ -322,10 +266,10 @@ export function TimetableGrid({
 
       {/* Subtle loading overlay */}
       {isLoading && (
-        <div className="absolute inset-0 z-10 bg-white/60 backdrop-blur-[1px] flex items-center justify-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-[12px] font-medium text-neutral-700 shadow-sm">
-            <span className="w-3 h-3 rounded-full border-2 border-neutral-300 border-t-neutral-900 animate-spin" />
-            Solving conflicts…
+        <div className="absolute inset-0 z-10 bg-white/75 flex items-center justify-center">
+          <div className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-[13px] font-medium text-zinc-700">
+            <span className="w-3 h-3 rounded-full border-2 border-zinc-300 border-t-zinc-900 animate-spin" />
+            Solving schedule
           </div>
         </div>
       )}
@@ -334,20 +278,18 @@ export function TimetableGrid({
       <div className="hidden sm:block overflow-x-auto">
         <table className="w-full border-collapse table-fixed min-w-[540px]">
           <thead>
-            <tr className="border-b border-neutral-200/80 bg-neutral-50/70">
-              <th className="w-[126px] text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+            <tr className="border-b border-zinc-200 bg-[#f7f7f5]">
+              <th className="w-32 text-left px-4 py-2 text-[12px] font-medium text-zinc-500">
                 Time
               </th>
               {classes.map((cls) => (
                 <th
                   key={cls}
-                  className="text-left px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 border-l border-neutral-200/60"
+                  className="text-left px-4 py-2 text-[12px] font-medium text-zinc-900 border-l border-zinc-200"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-neutral-900 font-semibold text-[12px] tracking-normal truncate">
-                      {cls}
-                    </span>
-                    <span className="font-mono font-normal text-[10.5px] text-neutral-400 shrink-0">
+                    <span className="truncate">{cls}</span>
+                    <span className="font-mono font-normal text-[11px] text-zinc-400 tabular-nums shrink-0">
                       {timetable.filter((c) => c.className === cls).length}
                     </span>
                   </div>
@@ -355,14 +297,14 @@ export function TimetableGrid({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-200/70">
+          <tbody className="divide-y divide-zinc-200">
             {periods.map((period) => (
               <tr key={period.id} className="align-top">
-                <td className="px-4 py-4 bg-neutral-50/40">
-                  <div className="font-mono text-[13px] font-semibold text-neutral-900 tabular-nums">
+                <td className="px-4 py-4 bg-[#f7f7f5]/60">
+                  <div className="font-mono text-[13px] font-medium text-zinc-900 tabular-nums">
                     {period.id}
                   </div>
-                  <div className="text-[11px] text-neutral-400 mt-0.5 tabular-nums">
+                  <div className="text-[11px] text-zinc-500 mt-1 tabular-nums">
                     {period.label}
                   </div>
                 </td>
@@ -375,15 +317,15 @@ export function TimetableGrid({
                   return (
                     <td
                       key={cls}
-                      className="px-3.5 py-3.5 border-l border-neutral-200/60 align-top"
+                      className="px-4 py-4 border-l border-zinc-200 align-top"
                     >
                       {isEmpty ? (
                         <button
                           type="button"
                           onClick={() => onAddClick(period.id, cls)}
-                          className="group w-full h-[96px] rounded-lg border border-dashed border-neutral-200/90 hover:border-neutral-400 hover:bg-neutral-50/80 flex flex-col items-center justify-center gap-1 text-[11.5px] text-neutral-400 hover:text-neutral-700 transition-all cursor-pointer"
+                          className="group w-full h-24 rounded-lg border border-dashed border-zinc-200 hover:border-zinc-400 hover:bg-zinc-50 flex flex-col items-center justify-center gap-1 text-[12px] text-zinc-400 hover:text-zinc-700 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15"
                         >
-                          <Plus className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100" />
+                          <Plus className="w-4 h-4" strokeWidth={1.5} />
                           <span>Add lecture</span>
                         </button>
                       ) : (
@@ -414,42 +356,42 @@ export function TimetableGrid({
       </div>
 
       {/* Mobile stacked period view */}
-      <div className="sm:hidden divide-y divide-neutral-200/70">
+      <div className="sm:hidden divide-y divide-zinc-200">
         {periods.map((period) => {
           const periodEntries = timetable.filter((c) => c.period === period.id);
           const movedOut = timetable.filter(
             (c) => c.originalPeriod === period.id && c.period !== period.id
           );
           return (
-            <div key={period.id} className="p-3.5 space-y-2.5">
+            <div key={period.id} className="p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div>
-                  <span className="font-mono text-[13px] font-semibold text-neutral-900 tabular-nums">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-mono text-[13px] font-medium text-zinc-900 tabular-nums">
                     {period.id}
                   </span>
-                  <span className="ml-2 text-[11px] text-neutral-400 tabular-nums">
+                  <span className="text-[12px] text-zinc-500 tabular-nums">
                     {period.label}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => onAddClick(period.id)}
-                  className="inline-flex items-center gap-1 rounded-md border border-neutral-200 px-2 py-0.5 text-[11px] font-medium text-neutral-600"
+                  className="h-7 inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2 text-[12px] font-medium text-zinc-700"
                 >
-                  <Plus className="w-3 h-3" />
+                  <Plus className="w-4 h-4" strokeWidth={1.5} />
                   Add
                 </button>
               </div>
 
               {periodEntries.length === 0 && movedOut.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-neutral-200 py-3 text-center text-[11.5px] text-neutral-400">
+                <div className="rounded-lg border border-dashed border-zinc-200 py-3 text-center text-[12px] text-zinc-400">
                   No classes scheduled
                 </div>
               ) : (
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {periodEntries.map((entry) => (
                     <div key={entry.id}>
-                      <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-neutral-400 mb-1">
+                      <div className="text-[12px] font-medium text-zinc-500 mb-1">
                         {entry.className}
                       </div>
                       <ClassCard
@@ -461,8 +403,8 @@ export function TimetableGrid({
                   ))}
                   {movedOut.map((entry) => (
                     <div key={`m-moved-${entry.id}`}>
-                      <div className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-neutral-400 mb-1">
-                        {entry.className} (vacated)
+                      <div className="text-[12px] font-medium text-zinc-500 mb-1">
+                        {entry.className} vacated
                       </div>
                       <MovedGhostCard entry={entry} />
                     </div>

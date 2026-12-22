@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Ban, Cpu, RotateCcw, ShieldCheck, Undo2 } from "lucide-react";
+import { RotateCcw, Undo2 } from "lucide-react";
 import {
   cloneDefaultConfig,
   cloneInitialTimetable,
@@ -45,7 +45,7 @@ interface SavedDayState {
 
 function buildDefaultNotice(dateISO: string): string {
   const label = formatFullDateLabel(dateISO);
-  return `All classes are running as originally scheduled for ${label}.\n\n— Timetable Coordinator`;
+  return `All classes are running as scheduled for ${label}.\n\n— Timetable Coordinator`;
 }
 
 function cloneSnapshot(s: SavedDayState): SavedDayState {
@@ -83,7 +83,6 @@ export default function ClassRescueApp() {
   const [clarify, setClarify] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Lecture modal state
   const [lectureModalOpen, setLectureModalOpen] = useState(false);
   const [lectureModalMode, setLectureModalMode] = useState<"add" | "edit">(
     "add"
@@ -96,10 +95,7 @@ export default function ClassRescueApp() {
     string | undefined
   >(undefined);
 
-  // Customize modal state
   const [customizeOpen, setCustomizeOpen] = useState(false);
-
-  // Quick undo banner after removing a lecture
   const [removedUndoLabel, setRemovedUndoLabel] = useState<string | null>(null);
 
   const currentSnapshot = useCallback(
@@ -370,7 +366,6 @@ export default function ClassRescueApp() {
       nextTimetable = [...timetable, newEntry];
     }
 
-    // Run full deterministic verifier BEFORE saving — block invalid edits!
     const check = verifyTimetable(nextTimetable, activeOutages, nextConfig);
     if (!check.valid) {
       return `Blocked invalid save: ${check.errors[0]}`;
@@ -403,7 +398,9 @@ export default function ClassRescueApp() {
 
     setUndoStack((prev) => [...prev, cloneSnapshot(currentSnapshot())]);
     setTimetable(nextTimetable);
-    setRemovedUndoLabel(`${entry.className} ${entry.subject} (${entry.period}, ${entry.room})`);
+    setRemovedUndoLabel(
+      `${entry.className} ${entry.subject} (${entry.period}, ${entry.room})`
+    );
     persistDayState(selectedDate, {
       timetable: nextTimetable,
       config,
@@ -447,7 +444,6 @@ export default function ClassRescueApp() {
     try {
       const dateLabel = formatFullDateLabel(selectedDate);
 
-      // 1. Parse natural language message via server route (Gemini -> fallback)
       const parseRes = await fetch("/api/parse", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -459,11 +455,10 @@ export default function ClassRescueApp() {
       setFallbackReason(parseData.fallbackReason ?? null);
 
       if (!parseRes.ok) {
-        setError(parseData.error ?? "Failed to parse message. Please try again.");
+        setError(parseData.error ?? "Failed to parse message");
         return;
       }
 
-      // If unclear, ask one question and change NOTHING until answered
       if (parseData.clarify) {
         setClarify(parseData.clarify);
         return;
@@ -471,14 +466,13 @@ export default function ClassRescueApp() {
 
       if (!Array.isArray(parseData.outages) || parseData.outages.length === 0) {
         setClarify(
-          'Who or what is unavailable, and for which time period? (e.g. "Patil sir is on leave after 11")'
+          "Who or what is unavailable, and for which time period?"
         );
         return;
       }
 
       const understoodText = parseData.understood ?? null;
 
-      // 2. Deterministic solver repair starting from current updated timetable
       const repairRes = await fetch("/api/repair", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -496,11 +490,10 @@ export default function ClassRescueApp() {
       };
 
       if (!repairRes.ok) {
-        setError(repairData.error ?? "Failed to compute schedule repair.");
+        setError(repairData.error ?? "Failed to compute schedule repair");
         return;
       }
 
-      // Save undo snapshot before applying repair
       setUndoStack((prev) => [...prev, cloneSnapshot(currentSnapshot())]);
 
       const nextHistory: HistoryItem[] = [
@@ -542,31 +535,29 @@ export default function ClassRescueApp() {
         lastUnderstood: understoodText,
       });
     } catch {
-      setError("Network error while reaching the server. Please try again.");
+      setError("Network error while reaching the server");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50 bg-subtle-grid flex flex-col">
-      {/* Crisp sticky top header */}
-      <header className="sticky top-0 z-20 border-b border-neutral-200/80 bg-white/85 backdrop-blur-md">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+    <div className="min-h-screen bg-[#f7f7f5] flex flex-col">
+      {/* Solid quiet top bar */}
+      <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
             <LogoMark className="w-7 h-7 shrink-0" />
-            <div className="flex items-center gap-2 min-w-0">
-              <h1 className="text-[15px] font-semibold tracking-[-0.02em] text-neutral-950 truncate">
-                ClassRescue
-              </h1>
-              <span className="hidden md:inline-block h-4 w-px bg-neutral-200" />
-              <span className="hidden md:inline text-[12.5px] text-neutral-500 truncate">
-                Timetable Disruption Solver
-              </span>
-            </div>
+            <h1 className="text-[15px] font-semibold text-zinc-900 truncate">
+              ClassRescue
+            </h1>
+            <span className="hidden md:inline-block h-4 w-px bg-zinc-200" />
+            <span className="hidden md:inline text-[13px] text-zinc-500 truncate">
+              Department dispatch
+            </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-4 shrink-0">
             {parserSource && (
               <span
                 title={
@@ -574,53 +565,26 @@ export default function ClassRescueApp() {
                     ? "Parsed using Gemini AI"
                     : fallbackReason ?? "Using rule-based fallback parser"
                 }
-                className={[
-                  "hidden sm:inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-mono",
-                  parserSource === "gemini"
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    : "border-neutral-200 bg-neutral-50 text-neutral-500",
-                ].join(" ")}
+                className="hidden sm:inline-flex items-center gap-2 text-[12px] text-zinc-600"
               >
-                <Cpu className="w-3 h-3" />
+                <span
+                  className={[
+                    "w-2 h-2 rounded-full",
+                    parserSource === "gemini" ? "bg-emerald-600" : "bg-zinc-400",
+                  ].join(" ")}
+                />
                 {parserSource === "gemini" ? "AI parser" : "Rule parser"}
               </span>
             )}
-
-            <span
-              className={[
-                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-medium border",
-                stats.unfixed > 0
-                  ? "bg-red-50 border-red-200 text-red-700"
-                  : stats.changed > 0
-                  ? "bg-amber-50 border-amber-200 text-amber-800"
-                  : "bg-emerald-50 border-emerald-200 text-emerald-700",
-              ].join(" ")}
-            >
-              <span
-                className={[
-                  "w-1.5 h-1.5 rounded-full",
-                  stats.unfixed > 0
-                    ? "bg-red-500"
-                    : stats.changed > 0
-                    ? "bg-amber-500"
-                    : "bg-emerald-500",
-                ].join(" ")}
-              />
-              {stats.unfixed > 0
-                ? `${stats.unfixed} unfixed`
-                : stats.changed > 0
-                ? `${stats.changed} changed`
-                : "All clear"}
-            </span>
 
             <button
               type="button"
               onClick={handleReset}
               disabled={!isDirty && !message}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 px-2.5 py-1.5 text-[12px] font-medium text-neutral-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="h-8 inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 px-3 text-[12px] font-medium text-zinc-700 transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/15"
               title="Reset selected day to sample data"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
               <span className="hidden sm:inline">Reset</span>
             </button>
           </div>
@@ -628,33 +592,32 @@ export default function ClassRescueApp() {
       </header>
 
       {/* Main workspace */}
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
-        {/* Date, Day & Live Time Selector */}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+        {/* Compact Date + Inline Status Row */}
         <DateBar
           selectedDate={selectedDate}
           onDateChange={handleDateChange}
           hasSavedCustom={hasSavedCustom}
+          stats={stats}
         />
 
-        {/* Undo banner when a lecture is removed */}
+        {/* Undo banner after removing a lecture */}
         {removedUndoLabel && undoStack.length > 0 && (
-          <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-900 text-white px-4 py-2.5 text-[12.5px] shadow-sm">
-            <span>
-              Removed <strong>{removedUndoLabel}</strong>.
-            </span>
-            <div className="flex items-center gap-2 shrink-0">
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-lg bg-zinc-900 text-white px-4 py-3 text-[13px]">
+            <span>Removed {removedUndoLabel}</span>
+            <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={handleUndoLastChange}
-                className="inline-flex items-center gap-1 rounded-md bg-white/15 hover:bg-white/25 px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 font-medium underline underline-offset-4 hover:text-zinc-200 cursor-pointer"
               >
-                <Undo2 className="w-3 h-3" />
+                <Undo2 className="w-4 h-4" strokeWidth={1.5} />
                 Undo
               </button>
               <button
                 type="button"
                 onClick={() => setRemovedUndoLabel(null)}
-                className="text-neutral-400 hover:text-white text-[11.5px] cursor-pointer"
+                className="text-zinc-400 hover:text-white cursor-pointer"
               >
                 Dismiss
               </button>
@@ -662,79 +625,26 @@ export default function ClassRescueApp() {
           </div>
         )}
 
-        {/* Active outage strip */}
+        {/* Active outages strip */}
         {activeOutages.length > 0 && (
-          <div className="mb-4 flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mr-1">
-              <Ban className="w-3 h-3" />
-              Active outages
-            </span>
+          <div className="mb-4 flex items-center gap-2 flex-wrap text-[12px]">
+            <span className="text-zinc-500 mr-1">Active outages</span>
             {activeOutages.map((o, idx) => (
               <span
                 key={`${o.type}-${o.name}-${o.from}-${o.to}-${idx}`}
-                className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2 py-1 font-mono text-[11.5px] text-neutral-700 shadow-[0_1px_1px_rgba(0,0,0,0.02)]"
+                className="inline-flex items-center gap-2 rounded-md border border-zinc-200 bg-white px-2 py-1 font-mono text-zinc-800 tabular-nums"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
-                <span className="font-semibold text-neutral-900">{o.name}</span>
-                <span className="text-neutral-400">·</span>
-                <span className="tabular-nums">
-                  {formatHourRange(o.from, o.to)}
-                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-red-600" />
+                {o.name}, {formatHourRange(o.from, o.to)}
               </span>
             ))}
           </div>
         )}
 
-        {/* Two-column layout: Timetable Grid + Side Control Panel */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_420px] gap-5 items-start">
-          {/* Main Left Column */}
+        {/* Two-column workspace */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-6 items-start">
+          {/* Left: master timetable sheet */}
           <section className="space-y-4 min-w-0">
-            {/* Compact KPI Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="rounded-xl border border-neutral-200/90 bg-white px-4 py-3">
-                <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">
-                  Classes
-                </div>
-                <div className="text-[22px] font-semibold tracking-[-0.02em] text-neutral-950 font-mono tabular-nums mt-0.5">
-                  {stats.total}
-                </div>
-              </div>
-              <div className="rounded-xl border border-neutral-200/90 bg-white px-4 py-3">
-                <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">
-                  Changed
-                </div>
-                <div
-                  className={`text-[22px] font-semibold tracking-[-0.02em] font-mono tabular-nums mt-0.5 ${
-                    stats.changed > 0 ? "text-amber-600" : "text-neutral-950"
-                  }`}
-                >
-                  {stats.changed}
-                </div>
-              </div>
-              <div className="rounded-xl border border-neutral-200/90 bg-white px-4 py-3">
-                <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">
-                  Unfixed
-                </div>
-                <div
-                  className={`text-[22px] font-semibold tracking-[-0.02em] font-mono tabular-nums mt-0.5 ${
-                    stats.unfixed > 0 ? "text-red-600" : "text-neutral-950"
-                  }`}
-                >
-                  {stats.unfixed}
-                </div>
-              </div>
-              <div className="rounded-xl border border-neutral-200/90 bg-white px-4 py-3">
-                <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-400">
-                  Solver
-                </div>
-                <div className="flex items-center gap-1.5 text-[13px] font-semibold text-emerald-700 mt-1.5">
-                  <ShieldCheck className="w-4 h-4 shrink-0" />
-                  Verified
-                </div>
-              </div>
-            </div>
-
-            {/* Timetable Grid */}
             <TimetableGrid
               timetable={timetable}
               config={config}
@@ -745,10 +655,8 @@ export default function ClassRescueApp() {
               onCustomizeClick={() => setCustomizeOpen(true)}
             />
 
-            {/* Code Verification Bar (collapsed by default) */}
+            {/* Collapsed by default */}
             <VerifyBadge verification={verification} />
-
-            {/* Collapsible Free Pool Matrix (collapsed by default) */}
             <FreePoolPanel
               timetable={timetable}
               activeOutages={activeOutages}
@@ -756,7 +664,7 @@ export default function ClassRescueApp() {
             />
           </section>
 
-          {/* Right Side Panel */}
+          {/* Right: dispatch panel */}
           <ControlPanel
             message={message}
             onMessageChange={setMessage}
@@ -799,11 +707,11 @@ export default function ClassRescueApp() {
       />
 
       {/* Quiet footer */}
-      <footer className="border-t border-neutral-200/70 bg-white/60 mt-auto">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-neutral-400">
-          <span>ClassRescue · Deterministic timetable solver</span>
-          <span className="font-mono">
-            {formatFullDateLabel(selectedDate)} · Next.js App Router
+      <footer className="border-t border-zinc-200 bg-white mt-auto">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-12 flex flex-wrap items-center justify-between gap-2 text-[12px] text-zinc-500">
+          <span>ClassRescue</span>
+          <span className="font-mono tabular-nums">
+            {formatFullDateLabel(selectedDate)}
           </span>
         </div>
       </footer>

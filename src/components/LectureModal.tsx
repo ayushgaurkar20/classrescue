@@ -257,21 +257,21 @@ export function LectureModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/35 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/35"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="lecture-modal-title"
     >
       <div
-        className="w-full max-w-[460px] rounded-2xl border border-neutral-200 bg-white shadow-xl overflow-hidden"
+        className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-neutral-100">
           <div>
             <h2
               id="lecture-modal-title"
-              className="text-[15px] font-semibold tracking-[-0.01em] text-neutral-950"
+              className="text-[16px] font-medium text-zinc-900"
             >
               {mode === "edit" ? "Edit lecture" : "Add lecture"}
             </h2>
